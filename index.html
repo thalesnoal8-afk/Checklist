@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Avaliação de Atividade Prática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface-2: #F0EDE7;
+    --border: #DDD9D1;
+    --border-strong: #C5C0B5;
+    --text: #1A1915;
+    --text-2: #6B6760;
+    --text-3: #9E9990;
+    --accent: #2B4FD4;
+    --accent-bg: #EEF2FF;
+    --accent-border: #C5CEEF;
+    --green: #2D7D46;
+    --green-bg: #EDFAF2;
+    --green-border: #AADFC0;
+    --green-selected: #2D7D46;
+    --red: #C23A3A;
+    --red-bg: #FEF0F0;
+    --red-border: #F4B8B8;
+    --red-selected: #C23A3A;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .page-wrapper { max-width: 1200px; margin: 0 auto; }
+
+  header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+  header p { font-size: 13px; color: var(--text-2); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 13px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-header-left { display: flex; flex-direction: column; gap: 2px; }
+  .card-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); }
+  .card-subtitle { font-size: 11px; color: var(--text-3); }
+
+  .card-body { padding: 20px; }
+
+  /* Capacidades */
+  .cap-grid { display: flex; flex-direction: column; gap: 10px; }
+  .cap-row { display: flex; align-items: center; gap: 10px; }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    min-width: 38px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .cap-input {
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .cap-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(43,79,212,0.1); }
+  .cap-input::placeholder { color: var(--text-3); }
+
+  .btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    color: var(--text-3);
+    display: flex; align-items: center;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .btn-icon:hover { background: var(--red-bg); color: var(--red); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+  }
+
+  thead th {
+    padding: 11px 10px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-2);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FAFAF8; }
+
+  td { padding: 7px 8px; vertical-align: middle; }
+
+  /* Proporções das colunas — Critério maior, Pontuação menor */
+  .col-crit   { width: 24%; }
+  .col-pts    { width: 8%; }
+  .col-cap    { width: 14%; }
+  .col-just   { width: 24%; }
+  .col-at     { width: 11%; }
+  .col-nat    { width: 11%; }
+  .col-del    { width: 5%; text-align: center; }
+
+  td input[type="text"],
+  td input[type="number"],
+  td textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  td input:focus, td textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(43,79,212,0.1);
+  }
+  td textarea { resize: none; min-height: 56px; line-height: 1.4; }
+  td input::placeholder, td textarea::placeholder { color: var(--text-3); }
+
+  /* Pontuação — fonte mono para alinhamento de dígitos */
+  td input[type="number"] { font-family: 'DM Mono', monospace; }
+
+  .toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 4px;
+    width: 100%;
+    border: 1px solid;
+    transition: all 0.15s;
+  }
+
+  .btn-atende { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+  .btn-atende:hover { filter: brightness(0.95); }
+  .btn-atende.selected { background: var(--green-selected); color: #fff; border-color: var(--green-selected); }
+
+  .btn-naatende { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+  .btn-naatende:hover { filter: brightness(0.95); }
+  .btn-naatende.selected { background: var(--red-selected); color: #fff; border-color: var(--red-selected); }
+
+  /* Rodapé da tabela */
+  .table-footer {
+    padding: 13px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-add-row {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-add-row:hover { border-color: var(--border-strong); background: var(--bg); }
+
+  .btn-reset {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--red);
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius);
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-reset:hover { filter: brightness(0.95); }
+
+  /* Score */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .score-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-2); }
+  .score-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .score-right { display: flex; align-items: baseline; gap: 6px; }
+  .score-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .score-max { font-family: 'DM Mono', monospace; font-size: 16px; color: var(--text-3); }
+
+  .progress-wrap {
+    margin-top: 10px;
+    height: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .btn-outline {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-outline:hover { filter: brightness(0.97); }
+
+  svg.icon { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (max-width: 750px) {
+    .col-just { display: none; }
+    .col-crit { width: 30%; }
+    .col-pts  { width: 12%; }
+    .col-cap  { width: 18%; }
+    body { padding: 1rem 1rem 3rem; }
+  }
+
+  @media print {
+    body { background: #fff; padding: 1rem; }
+    .btn-add-row, .btn-reset, .btn-icon, .btn-outline { display: none !important; }
+    .toggle-btn { border: 1px solid #ccc; }
+    .toggle-btn.selected { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <header>
+    <div>
+      <h1>Avaliação de Atividade Prática</h1>
+      <p>Preencha as capacidades avaliadas e registre o desempenho de cada aluno</p>
+    </div>
+    <button class="btn-outline" onclick="window.print()">Imprimir</button>
+  </header>
+
+  <!-- Legenda de capacidades -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">Capacidades avaliadas</span>
+        <span class="card-subtitle">Liste aqui as capacidades que serão referenciadas na tabela abaixo</span>
+      </div>
+      <button class="btn-outline" onclick="addCapacidade()" style="font-size:12px;padding:5px 12px;white-space:nowrap;">+ Adicionar capacidade</button>
+    </div>
+    <div class="card-body">
+      <div class="cap-grid" id="cap-list"></div>
+    </div>
+  </div>
+
+  <!-- Tabela de avaliação -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Tabela de avaliação</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-crit">Critério</th>
+            <th class="col-pts">Pontuação</th>
+            <th class="col-cap">Capacidade</th>
+            <th class="col-just">Justificativa</th>
+            <th class="col-at" style="text-align:center;">Atende</th>
+            <th class="col-nat" style="text-align:center;">Não atende</th>
+            <th class="col-del"></th>
+          </tr>
+        </thead>
+        <tbody id="eval-body"></tbody>
+      </table>
+    </div>
+    <div class="table-footer">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-add-row" onclick="addRow()">+ Adicionar linha</button>
+        <button class="btn-reset" onclick="resetAll()">↺ Limpar seleções</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nota final -->
+  <div class="score-bar">
+    <div>
+      <div class="score-label">Nota final do aluno</div>
+      <div class="score-sub" id="score-detail">Nenhum item avaliado ainda</div>
+    </div>
+    <div class="score-right">
+      <span class="score-num" id="final-score">0,00</span>
+      <span class="score-max" id="max-score">/ 0,00 pts</span>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+</div>
+
+<script>
+  let rowCount = 0;
+
+  /* ── SVG helpers (criados via DOM para evitar conflito com innerHTML) ── */
+  function makeSvgX(w) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', w || 14); svg.setAttribute('height', w || 14);
+    svg.style.cssText = 'stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;';
+    const l1 = document.createElementNS(ns, 'line');
+    l1.setAttribute('x1','18'); l1.setAttribute('y1','6'); l1.setAttribute('x2','6'); l1.setAttribute('y2','18');
+    const l2 = document.createElementNS(ns, 'line');
+    l2.setAttribute('x1','6'); l2.setAttribute('y1','6'); l2.setAttribute('x2','18'); l2.setAttribute('y2','18');
+    svg.appendChild(l1); svg.appendChild(l2);
+    return svg;
+  }
+
+  function makeSvgCheck() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', 13); svg.setAttribute('height', 13);
+    svg.style.cssText = 'stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;display:block;';
+    const p = document.createElementNS(ns, 'polyline');
+    p.setAttribute('points', '20 6 9 17 4 12');
+    svg.appendChild(p);
+    return svg;
+  }
+
+  function makeSvgTrash() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', 14); svg.setAttribute('height', 14);
+    svg.style.cssText = 'stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;';
+    const poly = document.createElementNS(ns, 'polyline');
+    poly.setAttribute('points', '3 6 5 6 21 6');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6M9 6V4h6v2');
+    svg.appendChild(poly); svg.appendChild(path);
+    return svg;
+  }
+
+  function makeSvgPlus() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', 14); svg.setAttribute('height', 14);
+    svg.style.cssText = 'stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;display:block;';
+    const l1 = document.createElementNS(ns, 'line');
+    l1.setAttribute('x1','12'); l1.setAttribute('y1','5'); l1.setAttribute('x2','12'); l1.setAttribute('y2','19');
+    const l2 = document.createElementNS(ns, 'line');
+    l2.setAttribute('x1','5'); l2.setAttribute('y1','12'); l2.setAttribute('x2','19'); l2.setAttribute('y2','12');
+    svg.appendChild(l1); svg.appendChild(l2);
+    return svg;
+  }
+
+  /* ── Ícones nos botões fixos do HTML ── */
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-icon]').forEach(function(el) {
+      const type = el.getAttribute('data-icon');
+      let icon;
+      if (type === 'plus') icon = makeSvgPlus();
+      else if (type === 'trash') icon = makeSvgTrash();
+      else if (type === 'reset') icon = makeSvgReset();
+      else if (type === 'print') icon = makeSvgPrint();
+      if (icon) el.insertBefore(icon, el.firstChild);
+    });
+  });
+
+  function fmt(n) {
+    return n.toFixed(2).replace('.', ',');
+  }
+
+  /* ══════════════════════════════════════════
+     CAPACIDADES — numeração sempre sequencial
+  ══════════════════════════════════════════ */
+  function renumberCapacidades() {
+    const rows = document.querySelectorAll('#cap-list .cap-row');
+    rows.forEach(function(row, i) {
+      const num = i + 1;
+      const tag = row.querySelector('.tag');
+      const input = row.querySelector('.cap-input');
+      if (tag) tag.textContent = 'C' + num;
+      if (input) input.placeholder = 'Descreva a capacidade C' + num + '...';
+    });
+  }
+
+  function addCapacidade() {
+    const list = document.getElementById('cap-list');
+    const num = list.querySelectorAll('.cap-row').length + 1;
+
+    const div = document.createElement('div');
+    div.className = 'cap-row';
+
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = 'C' + num;
+
+    const input = document.createElement('input');
+    input.className = 'cap-input';
+    input.type = 'text';
+    input.placeholder = 'Descreva a capacidade C' + num + '...';
+
+    const btnRemove = document.createElement('button');
+    btnRemove.className = 'btn-icon';
+    btnRemove.title = 'Remover';
+    btnRemove.appendChild(makeSvgX(13));
+    btnRemove.addEventListener('click', function() {
+      div.remove();
+      renumberCapacidades();
+    });
+
+    div.appendChild(tag);
+    div.appendChild(input);
+    div.appendChild(btnRemove);
+    list.appendChild(div);
+  }
+
+  /* ══════════════════════════════════════════
+     LINHAS DA TABELA
+  ══════════════════════════════════════════ */
+  function addRow() {
+    rowCount++;
+    const n = rowCount;
+    const body = document.getElementById('eval-body');
+
+    const tr = document.createElement('tr');
+    tr.id = 'row-' + n;
+
+    /* Critério */
+    const tdCrit = document.createElement('td');
+    tdCrit.className = 'col-crit';
+    const taCrit = document.createElement('textarea');
+    taCrit.placeholder = 'Descreva o critério avaliado...';
+    taCrit.style.cssText = 'min-height:56px;resize:none;width:100%;font-family:inherit;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);outline:none;line-height:1.4;';
+    tdCrit.appendChild(taCrit);
+
+    /* Pontuação */
+    const tdPts = document.createElement('td');
+    tdPts.className = 'col-pts';
+    const inPts = document.createElement('input');
+    inPts.type = 'number';
+    inPts.min = '0';
+    inPts.step = '0.01';
+    inPts.placeholder = '0,00';
+    inPts.style.cssText = "width:100%;font-family:'DM Mono',monospace;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);outline:none;";
+    inPts.addEventListener('input', updateScore);
+    tdPts.appendChild(inPts);
+
+    /* Capacidade */
+    const tdCap = document.createElement('td');
+    tdCap.className = 'col-cap';
+    const inCap = document.createElement('input');
+    inCap.type = 'text';
+    inCap.placeholder = 'Ex: C1';
+    inCap.style.cssText = 'width:100%;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);outline:none;';
+    tdCap.appendChild(inCap);
+
+    /* Justificativa */
+    const tdJust = document.createElement('td');
+    tdJust.className = 'col-just';
+    const taJust = document.createElement('textarea');
+    taJust.placeholder = 'Justificativa...';
+    taJust.style.cssText = 'min-height:56px;resize:none;width:100%;font-family:inherit;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);outline:none;line-height:1.4;';
+    tdJust.appendChild(taJust);
+
+    /* Botão Atende */
+    const tdAt = document.createElement('td');
+    tdAt.className = 'col-at';
+    tdAt.style.textAlign = 'center';
+    const btnAt = document.createElement('button');
+    btnAt.className = 'toggle-btn btn-atende';
+    btnAt.appendChild(makeSvgCheck());
+    btnAt.appendChild(document.createTextNode(' Atende'));
+    btnAt.addEventListener('click', function() { toggleRow(tr, 'atende'); });
+    tdAt.appendChild(btnAt);
+
+    /* Botão Não atende */
+    const tdNat = document.createElement('td');
+    tdNat.className = 'col-nat';
+    tdNat.style.textAlign = 'center';
+    const btnNat = document.createElement('button');
+    btnNat.className = 'toggle-btn btn-naatende';
+    btnNat.appendChild(makeSvgX(12));
+    btnNat.appendChild(document.createTextNode(' Não atende'));
+    btnNat.addEventListener('click', function() { toggleRow(tr, 'naatende'); });
+    tdNat.appendChild(btnNat);
+
+    /* Botão Lixeira */
+    const tdDel = document.createElement('td');
+    tdDel.className = 'col-del';
+    tdDel.style.textAlign = 'center';
+    const btnDel = document.createElement('button');
+    btnDel.className = 'btn-icon';
+    btnDel.title = 'Remover linha';
+    btnDel.appendChild(makeSvgTrash());
+    btnDel.addEventListener('click', function() {
+      tr.remove();
+      updateScore();
+    });
+    tdDel.appendChild(btnDel);
+
+    /* Monta a linha */
+    tr.appendChild(tdCrit);
+    tr.appendChild(tdPts);
+    tr.appendChild(tdCap);
+    tr.appendChild(tdJust);
+    tr.appendChild(tdAt);
+    tr.appendChild(tdNat);
+    tr.appendChild(tdDel);
+
+    /* Guarda referências nos elementos para updateScore */
+    tr._inPts  = inPts;
+    tr._btnAt  = btnAt;
+    tr._btnNat = btnNat;
+
+    body.appendChild(tr);
+    updateScore();
+  }
+
+  function toggleRow(tr, which) {
+    const btnAt  = tr._btnAt;
+    const btnNat = tr._btnNat;
+    if (which === 'atende') {
+      const was = btnAt.classList.contains('selected');
+      btnAt.classList.toggle('selected', !was);
+      btnNat.classList.remove('selected');
+    } else {
+      const was = btnNat.classList.contains('selected');
+      btnNat.classList.toggle('selected', !was);
+      btnAt.classList.remove('selected');
+    }
+    updateScore();
+  }
+
+  function updateScore() {
+    let total = 0, max = 0, evalCount = 0;
+    document.getElementById('eval-body').querySelectorAll('tr').forEach(function(tr) {
+      if (!tr._inPts) return;
+      const pts = parseFloat(tr._inPts.value) || 0;
+      max += pts;
+      if (tr._btnAt && tr._btnAt.classList.contains('selected'))  { total += pts; evalCount++; }
+      else if (tr._btnNat && tr._btnNat.classList.contains('selected')) { evalCount++; }
+    });
+
+    document.getElementById('final-score').textContent = fmt(total);
+    document.getElementById('max-score').textContent = '/ ' + fmt(max) + ' pts';
+
+    const detail = document.getElementById('score-detail');
+    if (evalCount === 0) {
+      detail.textContent = 'Nenhum item avaliado ainda';
+    } else {
+      const pct = max > 0 ? Math.round((total / max) * 100) : 0;
+      detail.textContent = evalCount + ' item(ns) avaliado(s) · ' + pct + '% de aproveitamento';
+    }
+
+    const pct = max > 0 ? (total / max) * 100 : 0;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    const scoreEl = document.getElementById('final-score');
+    if (max === 0) scoreEl.style.color = 'var(--text)';
+    else if (pct >= 70) scoreEl.style.color = 'var(--green)';
+    else if (pct >= 40) scoreEl.style.color = '#B07D00';
+    else scoreEl.style.color = 'var(--red)';
+  }
+
+  function resetAll() {
+    document.getElementById('eval-body').querySelectorAll('tr').forEach(function(tr) {
+      if (tr._btnAt)  tr._btnAt.classList.remove('selected');
+      if (tr._btnNat) tr._btnNat.classList.remove('selected');
+    });
+    updateScore();
+  }
+
+  /* Estado inicial */
+  addCapacidade();
+  addCapacidade();
+  addRow();
+  addRow();
+  addRow();
+</script>
+</body>
+</html>
